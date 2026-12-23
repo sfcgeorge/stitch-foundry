@@ -65,15 +65,25 @@ Undo/redo are supported and work as you'd expect where possible.
 
 ## Implementation
 
-The app is a pure static SPA (no server-side code) targeting modern evergreen browsers—old browsers are not supported, allowing direct use of modern web platform features without polyfills or heavy frameworks.
+The repository is organized as a lightweight TypeScript workspace separating the reusable stitch file-format library from the web editor, using native `package.json` workspaces without heavy monorepo tooling.
 
-- **Language & Build:** Strict **TypeScript** bundled with **Vite** into static assets.
-- **UI & Rendering:**
-  - **HTML Canvas (2D)** for the curved stitch pattern grid.
-  - **Preact** (~4 kB) for declarative UI controls (toolbars, pass tabs, layer tree, settings panels), keeping the rendered HTML semantic and readable.
+### Stitch format package
+
+File parsing, validation, and binary serialization live in a standalone, publish-ready workspace package (even if not published to npm initially) so other tools and scripts can easily use it:
+
+- **Runtime-agnostic & zero-dependency:** Written in strict **TypeScript** using standard `Uint8Array` / `ArrayBuffer` / `DataView` APIs only—no DOM, browser, or Node-specific `Buffer` dependencies, so it runs identically in browsers, Node.js, CLIs, and Workers.
+- **Extensible format architecture:** Built around modular format codecs so individual formats stay self-contained. The initial implementation targets **Brother My Custom Stitch `.PMV` (`0x0200`)** with full fidelity to [SPECIFICATION.md](SPECIFICATION.md) (preserving native `(F, W)` grid coordinates, header settings, and scaling tables), while making it straightforward to add compiled `.PMV` (`0x0100`) or other sewing/embroidery stitch formats later.
+
+### Web app
+
+The editor is a pure static SPA (no server-side code) targeting modern evergreen browsers—old browsers are not supported, allowing direct use of modern web platform features without polyfills or heavy frameworks.
+
+- **Build & Language:** Strict **TypeScript** bundled with **Vite** into static assets.
+- **Editor core (DOM-free):** Project state (passes, layers, and immutable undo/redo history), curved needle-arc geometry, path-to-points generation, and project archive import/export are kept free of DOM/Canvas dependencies so they can be unit-tested headlessly. Uses **JSZip** for in-memory `.zip` archives (multi-pass exports and JSON/SVG sidecars) and **`opentype.js`** to convert font glyphs into vector paths so Text and SVG layers share one pointing pipeline.
+- **UI & Canvas:**
+  - **HTML Canvas (2D)** for the arced stitch pattern grid.
+  - **Preact** (~4 kB) for declarative UI controls (toolbars, binder pass tabs, layer tree, settings panels), keeping the rendered HTML semantic and readable.
 - **Styling:** **Modern Vanilla CSS** with readable, semantic class names—using native CSS Grid/Flexbox, CSS Nesting, Custom Properties (e.g. dynamic per-pass thread colors), `<dialog>`, and the Popover API instead of CSS frameworks.
-- **Architecture:** Core logic (binary `.PMV` parsing/serialization, curved grid geometry, SVG/glyph path-to-points algorithms, and immutable project state with undo/redo history) is kept DOM-free and separate from Canvas/Preact rendering so it stays simple and headlessly testable.
-- **Libraries:** **JSZip** for in-memory project `.zip` archives, and **`opentype.js`** to convert font glyphs to vector paths so Text and SVG layers share the same pointing pipeline.
 
 ## Deployment
 

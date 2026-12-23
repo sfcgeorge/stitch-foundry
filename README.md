@@ -32,7 +32,7 @@ The core of the app is the pattern editor grid. It allows creating stitch patter
 * Scrolling (mouse or otherwise) moves the point selection through the points.
 * Pressing backspace on the keyboard or clicking the remove button in the GUI removes the selected point.
 
-> The pattern grid is an HTML canvas, while toolbars, buttons, layers etc are simple HTML and CSS.
+> The pattern grid is an HTML canvas, while toolbars, buttons, layers etc use Preact with semantic HTML and modern CSS.
 
 ### Passes
 
@@ -65,11 +65,19 @@ Undo/redo are supported and work as you'd expect where possible.
 
 ## Implementation
 
-The app is written as a pure static SPA (no server-side code). It uses vanilla HTML, CSS and JS using the latest modern web platform features so complex frameworks aren't needed. Old browsers are not supported.
+The app is a pure static SPA (no server-side code) targeting modern evergreen browsers—old browsers are not supported, allowing direct use of modern web platform features without polyfills or heavy frameworks.
+
+- **Language & Build:** Strict **TypeScript** bundled with **Vite** into static assets.
+- **UI & Rendering:**
+  - **HTML Canvas (2D)** for the curved stitch pattern grid.
+  - **Preact** (~4 kB) for declarative UI controls (toolbars, pass tabs, layer tree, settings panels), keeping the rendered HTML semantic and readable.
+- **Styling:** **Modern Vanilla CSS** with readable, semantic class names—using native CSS Grid/Flexbox, CSS Nesting, Custom Properties (e.g. dynamic per-pass thread colors), `<dialog>`, and the Popover API instead of CSS frameworks.
+- **Architecture:** Core logic (binary `.PMV` parsing/serialization, curved grid geometry, SVG/glyph path-to-points algorithms, and immutable project state with undo/redo history) is kept DOM-free and separate from Canvas/Preact rendering so it stays simple and headlessly testable.
+- **Libraries:** **JSZip** for in-memory project `.zip` archives, and **`opentype.js`** to convert font glyphs to vector paths so Text and SVG layers share the same pointing pipeline.
 
 ## Deployment
 
-Deployed as a pure static SPA (no server-side code) on **Cloudflare Workers Static Assets** using **Cloudflare Workers Builds** connected to GitHub:
+Built with Vite into static assets (`dist/`) and deployed as a pure static SPA (no server-side code) on **Cloudflare Workers Static Assets** using **Cloudflare Workers Builds** connected to GitHub:
 
 - Push to the production branch automatically builds and deploys the static site.
 - Non-production branches and pull requests automatically generate isolated preview URLs.
@@ -77,4 +85,10 @@ Deployed as a pure static SPA (no server-side code) on **Cloudflare Workers Stat
 
 ## CI
 
-**GitHub Actions** runs automated checks (unit tests, type-checking, and linting) on pull requests and pushes. Cloudflare Workers Builds handles building and deploying the app, while GitHub Actions handles test execution and PR status gates.
+**GitHub Actions** runs automated checks on pull requests and pushes:
+
+- **Vitest** for headless unit tests (including binary `.PMV` round-trip verification against `example-files/`).
+- **TypeScript** (`tsc --noEmit`) for strict type-checking.
+- **Biome** for fast linting and formatting.
+
+Cloudflare Workers Builds handles building and deploying the app, while GitHub Actions handles test execution and PR status gates.

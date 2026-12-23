@@ -18,46 +18,55 @@ Exports to .PMV files that can be loaded onto a Brother machine and even continu
 
 ### Editor
 
-The core of the app is the pattern editor grid. It allows creating stitch patterns up to the maximum size supported by My Custom Stitch. Since the needle moves in an arc the pattern grid is also arced on the width axis, so you can see how the pattern will really stitch.
+The core of the app is the pattern editor grid. It allows creating stitch patterns up to the maximum size supported by My Custom Stitch. Since the needle moves in an arc the pattern grid is also arced on the width axis, so you can see how the pattern will really stitch. There is a button to toggle whether the grid is shown horizontally or vertically. The default is horizontal, like on Brother machines.
 
 #### Points
 
 * Once there are >0 points one point is always selected:
   * A selected point stays selected while interacting with other parts of the UI.
-  * The most recently added point becomes selected.
+  * Adding a point inserts it after the currently selected point (appending when the last point is selected, or inserting mid-path when an earlier point is selected) and selects the new point.
   * If the selected point is deleted the selection moves to the previous point in the stitch.
 * Clicking a blank space adds a point.
 * Clicking a point selects it.
   * If there are multiple points in one place clicking selects the topmost and opens a list of points below it so prior points can be selected.
+* Dragging a point (or pressing the arrow keys while a point is selected) moves it on the grid.
 * Scrolling (mouse or otherwise) moves the point selection through the points.
 * Pressing backspace on the keyboard or clicking the remove button in the GUI removes the selected point.
 
 > The pattern grid is an HTML canvas, while toolbars, buttons, layers etc use Preact with semantic HTML and modern CSS.
 
+#### Stitch settings
+
+Exposes the per-file `.PMV` machine header settings (preserved when importing an existing `.PMV` and written on export):
+* **Repeat vs. Single motif** (continuous border vs. auto-stop after one motif—useful for multi-pass designs).
+* **Tie-off knot** and **Auto-cut** flags.
+* Default **Thread tension**, **Length**, and **Width** offsets.
+
 ### Passes
 
-These are like artboards in design software. They show as colored vertical tabs alongside the layers panel - like paper tabs down the side of a binder. The idea is to stitch each pass separately layered on top of each other so a single color sewing machine can act more like an embroidery machine making multi color patterns (albeit small ones). Each pass is given a different color to indicate which thread should be used for this pass. The colors show on the tab and the exported PMV files are suffixed with the color - one for each pass, unless there is only 1 pass.
+These are like artboards in design software. They show as colored vertical tabs alongside the layers panel - like paper tabs down the side of a binder. The idea is to stitch each pass separately layered on top of each other so a single color sewing machine can act more like an embroidery machine making multi color patterns (albeit small ones). Each pass is given a different color to indicate which thread should be used for this pass. The colors show on the tab and the exported PMV files are suffixed with the color - one for each pass, unless there is only 1 pass. There is an eye icon to toggle visibility while designing, passes export separately so visibility doesn't affect export.
 
 ### Layers
 
-Like layers in design software they show in a list. A single pass can be made up of multiple layers. For example you might have 2 text layers each in a different font to create a monogram. Layers are stitched one after the other in top to bottom order, so make sure you lay them out with that in mind otherwise you'll get connecting stitches going over your layer.
+Like layers in design software they show in a reorderable list. A single pass can be made up of multiple layers—for example, 2 text layers each in a different font to create a monogram. Because My Custom Stitch has no jump stitches, non-empty stitch layers in a pass are stitched continuously in top-to-bottom order. The implicit connecting stitch from one layer's end point to the next layer's start point is drawn as a **dashed line** on the canvas (alongside subtle start/end indicators) so travel stitches are always visible while arranging or reordering layers.
 
-**Points layers**: The default layer for a new project. Where you manually enter points to be stitched. There can be multiple point layers in a pass for organization.
+**Points layers**: The default layer for a new project, where you manually place and edit stitch points. There can be multiple points layers in a pass for organization (or to mix single and triple stitching within one pass). Includes a one-click **Reverse points** action to flip the layer's stitch direction (`1…N` → `N…1`). Settings:
+- Single or triple stitch (you still edit clean single vertices in the grid; triple stitch renders thicker on the canvas and expands segments to `A → B → A → B` on `.PMV` export).
 
-**Text layers**: Allow choosing a font, then automatically turning it into points. Settings:
-- Font and font options like bold.
-- Outline or midpoint setting for the pointing algorithm.
+**Text layers**: Choose from bundled open-source fonts—including single-line engraving fonts (for clean single-stroke lettering) as well as standard outline fonts—and automatically convert the text into stitch points. Scaling the layer and changing font size are linked. Settings:
+- Font (and style options where supported).
 - Single or triple stitch.
-- Tracing: disables the automatic pointing algorithm and makes the text translucent so you can manually enter points on a point layer.
+- Reverse direction (e.g. stitch right-to-left to avoid a long return stitch between stacked layers).
+- Trace guide: disables automatic point generation and renders the text translucent as a non-stitching backdrop so you can manually trace points onto a Points layer.
 
-**SVG layers**: Import an SVG and it will automatically turn it into points. Settings:
-- Outline or midpoint setting for the pointing algorithm.
+**SVG layers**: Import an SVG and automatically convert its vector paths into stitch points. Settings:
 - Single or triple stitch.
-- Tracing: disables the automatic pointing algorithm and makes the SVG translucent so you can manually enter points on a point layer.
+- Reverse direction.
+- Trace guide: disables automatic point generation and renders the SVG translucent as a non-stitching backdrop so you can manually trace points onto a Points layer.
 
 All layer types display in a single color matching the current pass.
 
-Text and SVG layers behave similarly. Both have a nested points layer that can be shown/hidden with a disclosure triangle. In automatic mode the corresponding points layer is hidden. Editing the text or SVG setting such as the text or position or scale automatically regenerates the points. For text layers scaling the layer changes the font size - they are linked.
+Editing a Text or SVG layer's settings, position, or scale automatically regenerates its stitch points (rotating closed loops to start near the preceding stitch and choosing clean subpath entry points so shapes don't criss-cross unnecessarily). Both Text and SVG layers also have a **Convert to Points** action that bakes their generated points into a regular Points layer when you want to hand-tweak individual vertices or travel routing (reversible with Undo).
 
 ### Undo/redo
 

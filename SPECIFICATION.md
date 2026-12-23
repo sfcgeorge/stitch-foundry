@@ -54,7 +54,7 @@ The observed machine-generated filenames use these prefixes (the expanded names 
 * **`UMxxxxxx.PMV`** (**User Memory / My Custom Stitch**): Patterns designed or customized within the machine's on-screen My Custom Stitch editor.
 * **`UDxxxxxx.PMV`** (**possibly User Default / Built-in**): Factory-shipped templates and built-in decorative stitches exported or stored as pre-compiled stitch streams.
 
-Files with uppercase and lowercase names and extensions have both appeared in the machine’s file selector and loaded successfully.
+Files with arbitrary custom names (not just `UMxxxxxx`), in both uppercase and lowercase names and extensions, have appeared in the machine’s MCS file selector and loaded successfully.
 
 ### Counter persistence and sequence behavior
 
@@ -203,16 +203,16 @@ MCS_STATIC_POST_STITCH_PAYLOAD = bytes([
 ])
 ```
 
-### Empirical Verification Checklist for Custom Implementation
+### Hardware Verification Notes
 
-File generation is deferred until the format is understood with sufficient confidence. The following records confirmed behavior and later verification work; it does not call for generating files now:
+Key hardware behaviors confirmed or remaining to test on the sewing machine:
 
 1. **Folder Placement & Naming:**
-   * The machine creates `BPocket` at the USB root and saves MCS files there. No parent directory is required. Whether the MCS browser requires the `UM` prefix remains unconfirmed.
+   * The machine creates `BPocket` at the USB root and saves MCS files there. Custom filenames work in the MCS browser—the `UMxxxxxx` prefix is not required.
 2. **Vertex Array and Round Trip:**
-   * Store $N$ design vertices in `(F, W)` order beginning at `0x64`, followed by the end marker and observed footer. Verify a generated file loads in the MCS editor, preserves its first and last vertices, and can be edited and saved again. Compare the machine-resaved bytes.
+   * Store $N$ design vertices in `(F, W)` order beginning at `0x64`, followed by the end marker and observed footer. Verify exported files load in the MCS editor, preserve their first and last vertices, and can be edited and resaved on the machine.
 3. **Hardware Point Limit:**
-   * *Deferred until file generation is available:* Generate a sequence of test files with 50, 100, 105, 150 points. Load each in the MCS editor to determine the true hardware limit (verifying whether 100 is an exporter cap or hardware ceiling).
+   * Test exported files with increasing vertex counts (e.g. 50, 100, 105, 150 points) in the MCS editor to determine the true hardware point ceiling (verifying whether 100 is a pyembroidery cap or a hardware limit).
 4. **Single vs. Triple Stitch Encoding:**
    * *Status:* **Verified**. The triple-stitch shortcut stores four vertices for three traversals of the segment, as shown in `n-line_no-repeat_triple-stitch.PMV` and `diagonal-line_triple.PMV`: $A \to B \to A \to B$.
 
@@ -237,4 +237,3 @@ Brother provides official design advice for the My Custom Stitch feature in [FAQ
 * **Long segments:** The owner expects no additional needle penetrations between specified endpoints; verify by sewing later.
 * **Repeat joins:** Check the placement of successive motifs and joins between differing endpoint needle positions later.
 * **Curvature:** Create three points at the same feed coordinate, with needle positions `0`, `7`, and `14`, in the onboard editor. Sew in single-stitch mode. If the penetrations are not collinear, measure the middle point's perpendicular distance from the line through the outer two points, as well as the outer-point separation. This tests the curvature hypothesis; a triangle is not assumed in advance. Record width/length settings and repeat the measurement to assess fabric/feed variation. For outer separation `w` and measured bow `s`, a circular model gives `R = w²/(8s) + s/2` when `s > 0`.
-* **Generated-file round trip and point ceiling:** Deferred until file generation is appropriate; no new PMV files are being generated at this stage.

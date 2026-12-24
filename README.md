@@ -72,6 +72,18 @@ Editing a Text or SVG layer's settings, position, or scale automatically regener
 
 Undo/redo are supported and work as you'd expect where possible.
 
+## Design
+
+The UI aims for a warm, classy sewing-studio feel (**"Plum Studio Frame"**) rather than sterile corporate slate-gray/blue, while keeping controls crisp and functional for detailed grid work:
+
+- **Palette & surfaces:**
+  - **Header frame:** Deep plum/mulberry header bar (`#3d1c4f`) with light text and vibrant berry-pink primary actions (`#ec4899`), echoing the berry/plum accent faceplates on Brother sewing machines.
+  - **Workspace & panels:** Warm lavender/mauve-tinted neutrals (`#f3eef7` stage, `#ebe2f2` binder strip, white panels with soft mauve borders `#e2d5eb`, and deep aubergine text `#25182e`) instead of cold grays.
+  - **Accents:** Berry pink (`#ec4899` / `#d63384`) for primary actions and active layer selection; rich violet (`#6d28d9`) for active tool toggles, pills, and the selected-point ring.
+  - **Neutral pattern sheet:** The stitch grid card itself stays clean neutral white (with an optional dark fabric backdrop toggle when working with white or pale threads) so arbitrary pass thread colors never clash with pink/purple chrome.
+- **Typography:** Friendly **rounded sans-serif** (`ui-rounded`, `"SF Pro Rounded"`, `Nunito`, or `Quicksand`—no script fonts) for UI text and headings, paired with tabular **monospace** for `(F, W)` coordinates and millimeter readouts.
+- **Tactile details:** Clean **solid dividers** for UI chrome (keeping dashed lines reserved for semantic canvas elements like inter-layer travel stitches and centerlines), a subtle dotted cutting-mat texture on the stage behind the pattern card, and colored paper binder tabs flush against the layers panel.
+
 ## Implementation
 
 The repository is organized as a lightweight TypeScript workspace separating the reusable stitch file-format library from the web editor, using native `package.json` workspaces without heavy monorepo tooling.

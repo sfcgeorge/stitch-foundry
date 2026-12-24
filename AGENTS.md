@@ -16,7 +16,7 @@ This repository contains research, reverse engineering documentation, sample fil
   - Designed with modular, extensible format codecs: initial support is Brother My Custom Stitch `.PMV` (`0x0200`), structured cleanly so additional formats (e.g. compiled `.PMV` `0x0100` or other machine stitch formats) can be added without breaking or diluting format-specific fidelity.
 - **Web App (`Vite` + `TypeScript` + `Preact` + `Modern Vanilla CSS`):**
   - **DOM-free editor core:** Keep project state, immutable undo/redo history, curved grid geometry, `opentype.js` / SVG path-to-points logic, and `JSZip` archive packaging decoupled from the DOM and Canvas so they are headlessly testable in Vitest.
-  - **UI & Styling:** HTML Canvas (2D) for the curved stitch grid; Preact with readable, semantic HTML and modern Vanilla CSS (Grid/Flexbox, CSS Nesting, Custom Properties, `<dialog>`, Popover API—no utility CSS frameworks or legacy browser hacks). Never parse or construct raw `.PMV` bytes in UI components.
+  - **UI & Styling:** HTML Canvas (2D) for the curved stitch grid; Preact with readable, semantic HTML and modern Vanilla CSS (Grid/Flexbox, CSS Nesting, Custom Properties, `<dialog>`, Popover API—no utility CSS frameworks or legacy browser hacks). Follow the **"Plum Studio Frame"** palette, rounded sans typography, and neutral stitch-sheet guidelines in [README.md](README.md#design) rather than generic gray/blue defaults. Never parse or construct raw `.PMV` bytes in UI components.
 - **Tooling:** **Vite** (build), **Vitest** (headless unit & binary round-trip tests), **TypeScript** (`strict`, `tsc --noEmit`), and **Biome** (linting & formatting).
 
 ## Guidelines for AI Agents
